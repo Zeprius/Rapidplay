@@ -1,0 +1,20 @@
+release/
+Thumbs.db
+.DS_Store
+*.tmp.mjs
+design/tools/node_modules/
+design/tools/__pycache__/
+
+# Website, store and design sources stay in the development checkout.
+/docs/
+/tools/
+/store/
+/design/*
+!/design/tools/
+/design/tools/*
+!/design/tools/benchmark.mjs
+!/design/tools/extension.mjs
+!/design/tools/regressions.mjs
+!/design/tools/package.mjs
+!/design/tools/package.json
+!/design/tools/package-lock.json

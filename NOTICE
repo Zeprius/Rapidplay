@@ -1,0 +1,20 @@
+Rapidplay
+Copyright (c) 2026 Zeprius
+
+The MIT License in LICENSE applies only to the Rapidplay extension source
+code, its documentation and its tests. This includes the JavaScript and CSS
+in extension/, the extension manifest, extension documentation in README.md
+and AGENTS.md, and the extension tests and benchmarks in design/tools/
+(extension.mjs, regressions.mjs and benchmark.mjs). Those terms continue
+to apply to extension code reused in the website demo.
+
+All other original Rapidplay material is owned by Zeprius. All rights
+reserved. This includes the website source, text, design, animations,
+illustrations, logos, icons, artwork, branding, promotional and store
+materials, design prototypes, and build and publishing tools. Artwork is
+excluded even when bundled with the extension. No trademark rights in
+the Rapidplay name or branding are granted.
+
+Third-party materials retain their own licenses. Bundled fonts are
+licensed under the SIL Open Font License 1.1. See OFL.txt in each font
+directory for copyright notices and terms.

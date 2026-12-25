@@ -1,0 +1,68 @@
+name: Publish website
+on:
+  workflow_dispatch:
+    inputs:
+      blob:
+        description: Git blob ID of the finished public site archive
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the archive
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Zeprius/Rapidplay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Verify and unpack the static site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOB: ${{ inputs.blob }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$BLOB" =~ ^[0-9a-f]{40}$ && "$SHA256" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" --jq .content | base64 -d > pages.tar.gz
+          echo "$SHA256  pages.tar.gz" | sha256sum --check
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, tarfile
+
+          with tarfile.open("pages.tar.gz", "r:gz") as archive:
+              for entry in archive:
+                  if not (entry.isfile() or entry.isdir()) or not re.fullmatch(
+                      r"(?:index\.html|privacy(?:/index\.html)?|llms\.txt|licenses\.txt|assets(?:/[\w-]+)*(?:\.[\w]+)?)",
+                      entry.name
+                  ):
+                      raise ValueError(f"Unexpected site entry: {entry.name!r}")
+              archive.extractall("site", filter="data")
+          for path in ("index.html", "privacy/index.html", "llms.txt", "licenses.txt", "assets/fonts/OFL.txt"):
+              if not (Path("site") / path).is_file():
+                  raise ValueError(f"Missing required file: {path}")
+          PY
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
