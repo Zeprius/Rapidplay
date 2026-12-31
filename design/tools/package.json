@@ -14,6 +14,6 @@
   "license": "SEE LICENSE IN ../../NOTICE",
   "type": "commonjs",
   "dependencies": {
-    "puppeteer-core": "^23.11.1"
+    "puppeteer-core": "^26.3.0"
   }
 }

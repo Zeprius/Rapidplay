@@ -295,14 +295,17 @@ class Harness {
       (t) => t.type() === "service_worker" && t.url().startsWith(`chrome-extension://${this.extId}/`),
       { timeout: 10000 }
     );
-    this.sw = await swTarget.worker();
-    this.sw.on("console", (m) => { if (m.type() === "error") this.swErrors.push(m.text()); });
-    // CDP can publish the worker target before Chrome installs its APIs.
-    const deadline = Date.now() + 5000;
-    while (!await this.sw.evaluate(() => Boolean(globalThis.chrome?.storage?.local))) {
-      if (Date.now() > deadline) throw new Error("Extension worker storage did not become ready");
-      await sleep(25);
-    }
+    const worker = await swTarget.worker();
+    worker.on("console", (m) => { if (m.type() === "error") this.swErrors.push(m.text()); });
+    // Chrome 128 lacks the Inspector.workerScriptLoaded event Puppeteer 26
+    // waits for in worker.evaluate(). Use its execution realm on older builds
+    // and check the extension API itself before running any tests.
+    this.sw = OPTS.oldChrome ? {
+      evaluate: (...args) => worker.mainRealm().evaluate(...args),
+      close: () => worker.close()
+    } : worker;
+    const ready = await worker.waitForFunction(() => Boolean(globalThis.chrome?.storage?.local), { timeout: 5000 });
+    await ready.dispose();
   }
 
   async stop() {
@@ -554,9 +557,10 @@ class Harness {
 
   async openSettings(page) {
     const open = await this.q(page, (r) => r.querySelector("#ps-settings").classList.contains("ps-settings-open"));
-    if (open) return;
-    await this.click(page, "#ps-settings-toggle");
-    await page.waitForFunction(() => window.__rpRoot.querySelector("#ps-settings").classList.contains("ps-settings-open"), { timeout: 3000 });
+    if (!open) {
+      await this.click(page, "#ps-settings-toggle");
+      await page.waitForFunction(() => window.__rpRoot.querySelector("#ps-settings").classList.contains("ps-settings-open"), { timeout: 3000 });
+    }
     // The wide drawer takes 420 ms. Wait for its actual geometry before aiming a click or drag.
     await page.waitForFunction(() => window.__rpRoot.querySelector("#ps-settings")
       .getAnimations({ subtree: true }).every(a => !(a instanceof CSSTransition) || a.playState === "finished"),
@@ -1462,7 +1466,7 @@ async function designSmoke(h, page, url) {
     await h.click(page, "#ps-add-preset");
     const speed = await h.$(page, ".ps-preset-edit:last-child input");
     await h.box(speed, "nearest");
-    await speed.click({ clickCount: 3 });
+    await speed.click({ count: 3 });
     await speed.dispose();
     await page.keyboard.type("2.75");
     await page.keyboard.press("Tab");

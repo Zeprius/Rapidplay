@@ -40,13 +40,14 @@ export async function regressions(h, base, check, designs, [shard, shards]) {
     await sleep(140);
   }
 
-  async function embed(page, url) {
-    await page.evaluate(src => new Promise(resolve => {
+  async function embed(page, url, allow = "") {
+    await page.evaluate((src, allow) => new Promise(resolve => {
       const f = document.createElement("iframe");
+      if (allow) f.allow = allow;
       f.onload = () => resolve();
       f.src = src;
       document.body.append(f);
-    }), url);
+    }), url, allow);
     const frame = page.frames().find(f => f.url() === url);
     assert.ok(frame, "embedded player missing");
     await eventually(() => frame.evaluate(() => document.querySelector("video").readyState >= 2), true);
@@ -374,9 +375,7 @@ export async function regressions(h, base, check, designs, [shard, shards]) {
 
   await test("A panel inside a fullscreen embed closes on outside presses only", async () => {
     const p = await open(empty);
-    const frame = await embed(p, media);
-    await p.evaluate(() => { document.querySelector("iframe").allow = "fullscreen"; });
-    await frame.goto(media + "?fullscreen");
+    const frame = await embed(p, media + "?fullscreen", "fullscreen");
     await frame.evaluate(() => document.body.requestFullscreen());
     await sleep(300);
     await h.toggle(p);
