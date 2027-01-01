@@ -8,7 +8,8 @@ Rapidplay lets you slow down or speed up video and audio in Chrome, from 0.25× 
 
 You'll need Google Chrome 128 or later on a desktop computer.
 
-[Search the Chrome Web Store for Rapidplay](https://chromewebstore.google.com/search/Rapidplay) or install it from source using the steps below. <!-- TODO: replace with the Chrome Web Store listing URL once it is live. -->
+<!-- STORE-PENDING: once approved, replace the next line with: [Get Rapidplay from the Chrome Web Store](https://chromewebstore.google.com/detail/hffdaakbdgbjejjfkhpkhiffhpeagipn) or install it from source using the steps below. -->
+Rapidplay is being reviewed for the Chrome Web Store and should be available soon. Until then, install it from source using the steps below.
 
 **After installing or updating Rapidplay**, reload any tabs that were already open so the toolbar button and keyboard shortcut work there.
 
